@@ -1453,7 +1453,8 @@ exportBtn.addEventListener('click', async () => {
   progressText.textContent = `0 / ${state.photos.length}`;
 
   const zip = new JSZip();
-  const baseFolderName = `cropped_${state.template}_${getTimestamp()}`;
+  // 檔名帶上張數，例如 cropped_4x6_20261217_130328_46photos
+  const baseFolderName = `cropped_${state.template}_${getTimestamp()}_${state.photos.length}photos`;
   const folder = zip.folder(baseFolderName);
 
   for (let i = 0; i < state.photos.length; i++) {
