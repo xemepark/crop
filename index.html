@@ -269,6 +269,10 @@
     font-size: 12px; font-variant-numeric: tabular-nums;
   }
   .rotate-quick { display: flex; gap: 4px; }
+  .step-btn {
+    width: 26px; height: 26px; padding: 0; justify-content: center;
+    font-size: 16px; line-height: 1; flex: none;
+  }
   .spacer { flex: 1; }
 
   .progress-overlay {
@@ -384,12 +388,16 @@
     <div class="crop-controls">
       <div class="ctrl">
         <span class="ctrl-label">縮放</span>
+        <button class="btn sm step-btn" data-range="zoomRange" data-step="-0.01" title="縮小 1%（按住可連續）" aria-label="縮小">−</button>
         <input type="range" id="zoomRange" min="1" max="4" step="0.01" value="1">
+        <button class="btn sm step-btn" data-range="zoomRange" data-step="0.01" title="放大 1%（按住可連續）" aria-label="放大">+</button>
         <span class="val" id="zoomValue">100%</span>
       </div>
       <div class="ctrl">
         <span class="ctrl-label">旋轉</span>
-        <input type="range" id="angleRange" min="-180" max="180" step="0.5" value="0">
+        <button class="btn sm step-btn" data-range="angleRange" data-step="-0.1" title="逆時針 0.1°（按住可連續）" aria-label="逆時針微調">−</button>
+        <input type="range" id="angleRange" min="-180" max="180" step="0.1" value="0">
+        <button class="btn sm step-btn" data-range="angleRange" data-step="0.1" title="順時針 0.1°（按住可連續）" aria-label="順時針微調">+</button>
         <span class="val" id="angleValue">0.0°</span>
         <div class="rotate-quick">
           <button class="btn sm" id="rotateLeft90" title="逆時針 90°">⟲90°</button>
@@ -1288,6 +1296,30 @@ angleRange.addEventListener('input', () => {
   cropEditing.crop.angle = parseFloat(angleRange.value);
   angleValue.textContent = formatAngle(cropEditing.crop.angle);
   renderCropCanvas();
+});
+
+/* 滑桿兩側的 − / + 按鈕：點一下走一格，按住連續 */
+document.querySelectorAll('.step-btn').forEach(btn => {
+  const range = document.getElementById(btn.dataset.range);
+  const step = parseFloat(btn.dataset.step);
+  const decimals = (btn.dataset.step.split('.')[1] || '').length;
+  let holdTimer = null, repeatTimer = null;
+  const nudge = () => {
+    const v = clamp(parseFloat(range.value) + step, parseFloat(range.min), parseFloat(range.max));
+    range.value = v.toFixed(decimals);
+    range.dispatchEvent(new Event('input'));
+  };
+  const stop = () => { clearTimeout(holdTimer); clearInterval(repeatTimer); holdTimer = repeatTimer = null; };
+  btn.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    stop();
+    nudge();
+    holdTimer = setTimeout(() => { repeatTimer = setInterval(nudge, 50); }, 400);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(ev => btn.addEventListener(ev, stop));
+  // 用鍵盤（Tab 後按空白鍵）操作時也有效；滑鼠點擊已在 pointerdown 處理過
+  btn.addEventListener('click', e => { if (e.detail === 0) nudge(); });
 });
 
 function rotateBy(delta) {
