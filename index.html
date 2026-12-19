@@ -350,7 +350,7 @@
   <div id="dropZone" class="empty">
     <div class="hint-icon">+</div>
     <div class="hint-title">將照片拖曳至此</div>
-    <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式。</div>
+    <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式來裁切，輸出時會轉回橫式。</div>
   </div>
 </main>
 
@@ -822,7 +822,7 @@ function renderGrid() {
     dropZone.innerHTML = `
       <div class="hint-icon">+</div>
       <div class="hint-title">將照片拖曳至此</div>
-      <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式。</div>
+      <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式來裁切，輸出時會轉回橫式。</div>
     `;
     return;
   }
@@ -838,7 +838,7 @@ function renderGrid() {
       <div class="thumb-wrap">
         <canvas></canvas>
         <div class="badge">${TEMPLATES[state.template].label}</div>
-        ${shouldAutoRotate(photo) ? '<div class="rotated-badge">已旋轉</div>' : ''}
+        ${shouldAutoRotate(photo) ? '<div class="rotated-badge" title="橫式照片已自動轉成直式來裁切，輸出時會轉回橫式">已旋轉</div>' : ''}
         <div class="dbl-hint">雙擊以裁切</div>
         <div class="sel-mark">✓</div>
       </div>
@@ -1487,8 +1487,23 @@ async function renderFinalBlob(photo, tpl) {
   const ctx = out.getContext('2d');
   // 輸出 canvas 本身就是裁切框（export mode）
   drawPhoto(ctx, out, photo, tpl, 'export');
+
+  // 導入時被自動轉成直式的橫式照片，輸出時轉回原本的方向
+  // （例如 5×7 會輸出成 2100×1500 的橫式檔案，Logo 也跟著轉正）
+  let final = out;
+  const quarter = ((Math.round((photo.crop.angle || 0) / 90) % 4) + 4) % 4;
+  if (shouldAutoRotate(photo) && quarter !== 0) {
+    final = document.createElement('canvas');
+    final.width = (quarter % 2) ? tpl.h : tpl.w;
+    final.height = (quarter % 2) ? tpl.w : tpl.h;
+    const fctx = final.getContext('2d');
+    fctx.imageSmoothingEnabled = false;  // 轉 90° 的倍數是像素對像素搬移，不需要也不應該重新取樣
+    fctx.translate(final.width / 2, final.height / 2);
+    fctx.rotate(-quarter * Math.PI / 2);
+    fctx.drawImage(out, -tpl.w / 2, -tpl.h / 2);
+  }
   return new Promise(resolve => {
-    out.toBlob(blob => resolve(blob), 'image/jpeg', 0.95);
+    final.toBlob(blob => resolve(blob), 'image/jpeg', 0.95);
   });
 }
 
