@@ -29,6 +29,11 @@
 
   .toolbar { display: flex; gap: 12px; align-items: center; flex: 1; flex-wrap: wrap; }
   .toolbar-end { display: flex; gap: 12px; align-items: center; margin-left: auto; }
+  .opt-check {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    font-size: 12px; color: var(--text); white-space: nowrap; user-select: none;
+  }
+  .opt-check input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
   .template-group {
     display: flex; background: var(--panel-2); border-radius: 6px;
     padding: 3px; border: 1px solid var(--border);
@@ -310,6 +315,10 @@
     <button class="btn" id="addBtn">+ 加入照片</button>
     <button class="btn danger-ghost" id="clearBtn" disabled>清空</button>
     <div class="toolbar-end">
+      <label class="opt-check" title="勾選時，導入時被自動轉成直式的橫式照片，輸出會轉回橫式（例如 5×7 輸出成 2100×1500）；取消勾選則維持直式輸出">
+        <input type="checkbox" id="rotateBackChk" checked>
+        <span>輸出時轉回橫式</span>
+      </label>
       <div class="status">已載入 <b id="countLabel">0</b> 張<span id="selLabel" hidden>　已選 <b id="selCount">0</b> 張</span></div>
       <button class="btn primary" id="exportBtn" disabled>批次輸出 ZIP</button>
     </div>
@@ -350,7 +359,7 @@
   <div id="dropZone" class="empty">
     <div class="hint-icon">+</div>
     <div class="hint-title">將照片拖曳至此</div>
-    <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式來裁切，輸出時會轉回橫式。</div>
+    <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式來裁切，輸出時可選擇是否轉回橫式。</div>
   </div>
 </main>
 
@@ -759,6 +768,7 @@ const fileInput = document.getElementById('fileInput');
 const addBtn = document.getElementById('addBtn');
 const clearBtn = document.getElementById('clearBtn');
 const exportBtn = document.getElementById('exportBtn');
+const rotateBackChk = document.getElementById('rotateBackChk');
 const countLabel = document.getElementById('countLabel');
 const templateBtns = document.querySelectorAll('.template-btn');
 
@@ -822,7 +832,7 @@ function renderGrid() {
     dropZone.innerHTML = `
       <div class="hint-icon">+</div>
       <div class="hint-title">將照片拖曳至此</div>
-      <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式來裁切，輸出時會轉回橫式。</div>
+      <div class="hint-sub">或點擊「加入照片」按鈕，支援多張同時上傳。橫式照片會自動旋轉為直式來裁切，輸出時可選擇是否轉回橫式。</div>
     `;
     return;
   }
@@ -838,7 +848,7 @@ function renderGrid() {
       <div class="thumb-wrap">
         <canvas></canvas>
         <div class="badge">${TEMPLATES[state.template].label}</div>
-        ${shouldAutoRotate(photo) ? '<div class="rotated-badge" title="橫式照片已自動轉成直式來裁切，輸出時會轉回橫式">已旋轉</div>' : ''}
+        ${shouldAutoRotate(photo) ? '<div class="rotated-badge" title="橫式照片已自動轉成直式來裁切；右上角勾選「輸出時轉回橫式」時，輸出會轉回橫式">已旋轉</div>' : ''}
         <div class="dbl-hint">雙擊以裁切</div>
         <div class="sel-mark">✓</div>
       </div>
@@ -1488,11 +1498,11 @@ async function renderFinalBlob(photo, tpl) {
   // 輸出 canvas 本身就是裁切框（export mode）
   drawPhoto(ctx, out, photo, tpl, 'export');
 
-  // 導入時被自動轉成直式的橫式照片，輸出時轉回原本的方向
+  // 有勾選「輸出時轉回橫式」時，導入時被自動轉成直式的橫式照片，輸出時轉回原本的方向
   // （例如 5×7 會輸出成 2100×1500 的橫式檔案，Logo 也跟著轉正）
   let final = out;
   const quarter = ((Math.round((photo.crop.angle || 0) / 90) % 4) + 4) % 4;
-  if (shouldAutoRotate(photo) && quarter !== 0) {
+  if (rotateBackChk.checked && shouldAutoRotate(photo) && quarter !== 0) {
     final = document.createElement('canvas');
     final.width = (quarter % 2) ? tpl.h : tpl.w;
     final.height = (quarter % 2) ? tpl.w : tpl.h;
