@@ -404,15 +404,22 @@
           <button class="btn sm" id="rotateRight90" title="順時針 90°">⟳90°</button>
         </div>
       </div>
+      <div class="ctrl" id="logoSizeOneCtrl" hidden>
+        <span class="ctrl-label">Logo 大小</span>
+        <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="-0.5" title="縮小 0.5%（按住可連續）" aria-label="縮小 Logo">−</button>
+        <input type="range" id="logoSizeOneRange" min="1" max="100" step="0.5" value="18" title="只調整這張照片的 Logo 大小">
+        <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="0.5" title="放大 0.5%（按住可連續）" aria-label="放大 Logo">+</button>
+        <span class="val" id="logoSizeOneValue">18%</span>
+      </div>
       <div class="spacer"></div>
       <button class="btn toggle" id="logoInvertOneBtn" aria-pressed="false" title="只把這張照片的 Logo 顏色反過來（白變黑、黑變白）" hidden>此張 Logo 反相</button>
-      <button class="btn" id="resetLogoPosBtn" title="把這張照片的 Logo 放回共用設定的位置" hidden>Logo 歸位</button>
+      <button class="btn" id="resetLogoPosBtn" title="把這張照片的 Logo 放回共用設定的位置與大小" hidden>Logo 歸位</button>
       <button class="btn" id="resetCropBtn">重置</button>
       <button class="btn primary" id="saveCropBtn">儲存裁切</button>
     </div>
     <div style="font-size:11px;color:var(--muted);padding:0 4px;">
       提示：照片會自動填滿裁切框（無論縮放或旋轉）。拖曳移動 · 滾輪縮放 · 角度任意調整。
-      <span id="logoHint" hidden>　Logo：直接拖曳可移動，點一下選取後可用方向鍵微調（按住 Shift 移動較快），只影響這張照片。</span>
+      <span id="logoHint" hidden>　Logo：直接拖曳可移動，點一下選取後可用方向鍵微調（按住 Shift 移動較快）；「Logo 大小」可單獨調整。都只影響這張照片。</span>
     </div>
   </div>
 </div>
@@ -480,7 +487,8 @@ function defaultCrop(photo) {
   // logoDX / logoDY：這張照片的 Logo 相對於共用位置的微調量
   // （以裁切框短邊為 1 單位，方向是照片轉正來看的右與下）
   // logoInvert：這張照片的 Logo 是否與共用設定相反（共用沒反相時＝這張反相）
-  return { zoom: 1, offsetX: 0, offsetY: 0, angle, logoDX: 0, logoDY: 0, logoInvert: false };
+  // logoSize：這張照片自己的 Logo 大小（%），null 表示跟著共用設定
+  return { zoom: 1, offsetX: 0, offsetY: 0, angle, logoDX: 0, logoDY: 0, logoInvert: false, logoSize: null };
 }
 
 function loadImage(file) {
@@ -700,7 +708,7 @@ function logoPlacement(crop, frameW, frameH) {
   const base = Math.min(frameW, frameH);
   const viewW = (quarter % 2) ? frameH : frameW;
   const viewH = (quarter % 2) ? frameW : frameH;
-  const w = base * logo.size / 100;
+  const w = base * (crop.logoSize != null ? crop.logoSize : logo.size) / 100;
   const h = w * logo.img.height / logo.img.width;
   // 共用位置（右下角往內縮邊距）
   const baseX = viewW / 2 - base * logo.marginX / 100 - w;
@@ -1189,6 +1197,9 @@ let lastFrame = null;  // 記錄 modal 當前的 frame 尺寸，用於拖曳正�
 const resetLogoPosBtn = document.getElementById('resetLogoPosBtn');
 const logoHint = document.getElementById('logoHint');
 const logoInvertOneBtn = document.getElementById('logoInvertOneBtn');
+const logoSizeOneCtrl = document.getElementById('logoSizeOneCtrl');
+const logoSizeOneRange = document.getElementById('logoSizeOneRange');
+const logoSizeOneValue = document.getElementById('logoSizeOneValue');
 let logoSelected = false;  // 在裁切視窗中點選了 Logo（可用方向鍵微調）
 let logoHover = false;
 let logoDrag = null;
@@ -1196,7 +1207,13 @@ let logoDrag = null;
 function updateLogoModalUI() {
   const has = !!state.logo.img;
   logoHint.hidden = !has;
-  const moved = !!(cropEditing && (cropEditing.crop.logoDX || cropEditing.crop.logoDY));
+  const moved = !!(cropEditing && (cropEditing.crop.logoDX || cropEditing.crop.logoDY || cropEditing.crop.logoSize != null));
+  logoSizeOneCtrl.hidden = !has;
+  if (cropEditing) {
+    const size = cropEditing.crop.logoSize != null ? cropEditing.crop.logoSize : state.logo.size;
+    logoSizeOneRange.value = size;
+    logoSizeOneValue.textContent = (Math.round(size * 10) / 10) + '%';
+  }
   resetLogoPosBtn.hidden = !has;
   resetLogoPosBtn.disabled = !moved;
   logoInvertOneBtn.hidden = !has;
@@ -1401,10 +1418,17 @@ logoInvertOneBtn.addEventListener('click', () => {
   renderCropCanvas();
 });
 
+logoSizeOneRange.addEventListener('input', () => {
+  if (!cropEditing) return;
+  cropEditing.crop.logoSize = parseFloat(logoSizeOneRange.value);
+  renderCropCanvas();
+});
+
 resetLogoPosBtn.addEventListener('click', () => {
   if (!cropEditing) return;
   cropEditing.crop.logoDX = 0;
   cropEditing.crop.logoDY = 0;
+  cropEditing.crop.logoSize = null;
   renderCropCanvas();
 });
 
