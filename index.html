@@ -261,7 +261,9 @@
   }
   .ctrl-label {
     font-size: 12px; color: var(--muted); letter-spacing: .5px; min-width: 36px;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
   }
+  .ctrl-label:hover { color: var(--text); }
   .ctrl input[type=range] {
     width: 150px; accent-color: var(--accent); vertical-align: middle;
   }
@@ -349,30 +351,30 @@
   </div>
   <button class="btn sm danger-ghost" id="logoRemoveBtn" hidden>移除 Logo</button>
   <div class="ctrl" title="Logo 寬度佔照片短邊的比例">
-    <span class="ctrl-label">大小</span>
+    <span class="ctrl-label" title="點兩下回到預設值">大小</span>
     <button class="btn sm step-btn" data-range="logoSizeRange" data-step="-0.5" title="減少 0.5%（按住可連續）" aria-label="減少大小">−</button>
-    <input type="range" id="logoSizeRange" min="1" max="100" step="0.5">
+    <input type="range" id="logoSizeRange" data-default="20" min="1" max="100" step="0.5">
     <button class="btn sm step-btn" data-range="logoSizeRange" data-step="0.5" title="增加 0.5%（按住可連續）" aria-label="增加大小">+</button>
     <input type="number" id="logoSizeNum" min="1" max="100" step="0.5"><span class="unit">%</span>
   </div>
   <div class="ctrl" title="100% 為完全不透明">
-    <span class="ctrl-label">透明度</span>
+    <span class="ctrl-label" title="點兩下回到預設值">透明度</span>
     <button class="btn sm step-btn" data-range="logoOpacityRange" data-step="-1" title="減少 1%（按住可連續）" aria-label="減少透明度">−</button>
-    <input type="range" id="logoOpacityRange" min="0" max="100" step="1">
+    <input type="range" id="logoOpacityRange" data-default="100" min="0" max="100" step="1">
     <button class="btn sm step-btn" data-range="logoOpacityRange" data-step="1" title="增加 1%（按住可連續）" aria-label="增加透明度">+</button>
     <input type="number" id="logoOpacityNum" min="0" max="100" step="1"><span class="unit">%</span>
   </div>
   <div class="ctrl" title="Logo 離照片右邊的距離，以照片短邊的百分比計">
-    <span class="ctrl-label">右邊距</span>
+    <span class="ctrl-label" title="點兩下回到預設值">右邊距</span>
     <button class="btn sm step-btn" data-range="logoMarginXRange" data-step="-0.5" title="減少 0.5%（按住可連續）" aria-label="減少右邊距">−</button>
-    <input type="range" id="logoMarginXRange" min="0" max="50" step="0.5">
+    <input type="range" id="logoMarginXRange" data-default="3" min="0" max="50" step="0.5">
     <button class="btn sm step-btn" data-range="logoMarginXRange" data-step="0.5" title="增加 0.5%（按住可連續）" aria-label="增加右邊距">+</button>
     <input type="number" id="logoMarginXNum" min="0" max="50" step="0.5"><span class="unit">%</span>
   </div>
   <div class="ctrl" title="Logo 離照片底邊的距離，以照片短邊的百分比計（與右邊距同單位，數字相同即等距）">
-    <span class="ctrl-label">下邊距</span>
+    <span class="ctrl-label" title="點兩下回到預設值">下邊距</span>
     <button class="btn sm step-btn" data-range="logoMarginYRange" data-step="-0.5" title="減少 0.5%（按住可連續）" aria-label="減少下邊距">−</button>
-    <input type="range" id="logoMarginYRange" min="0" max="50" step="0.5">
+    <input type="range" id="logoMarginYRange" data-default="3" min="0" max="50" step="0.5">
     <button class="btn sm step-btn" data-range="logoMarginYRange" data-step="0.5" title="增加 0.5%（按住可連續）" aria-label="增加下邊距">+</button>
     <input type="number" id="logoMarginYNum" min="0" max="50" step="0.5"><span class="unit">%</span>
   </div>
@@ -407,14 +409,14 @@
     </div>
     <div class="crop-controls">
       <div class="ctrl">
-        <span class="ctrl-label">縮放</span>
+        <span class="ctrl-label" title="點兩下回到預設值">縮放</span>
         <button class="btn sm step-btn" data-range="zoomRange" data-step="-0.01" title="縮小 1%（按住可連續）" aria-label="縮小">−</button>
-        <input type="range" id="zoomRange" min="1" max="4" step="0.01" value="1">
+        <input type="range" id="zoomRange" data-default="1" min="1" max="4" step="0.01" value="1">
         <button class="btn sm step-btn" data-range="zoomRange" data-step="0.01" title="放大 1%（按住可連續）" aria-label="放大">+</button>
         <span class="val" id="zoomValue">100%</span>
       </div>
       <div class="ctrl">
-        <span class="ctrl-label">旋轉</span>
+        <span class="ctrl-label" title="點兩下回到預設值">旋轉</span>
         <button class="btn sm step-btn" data-range="angleRange" data-step="-0.1" title="逆時針 0.1°（按住可連續）" aria-label="逆時針微調">−</button>
         <input type="range" id="angleRange" min="-180" max="180" step="0.1" value="0">
         <button class="btn sm step-btn" data-range="angleRange" data-step="0.1" title="順時針 0.1°（按住可連續）" aria-label="順時針微調">+</button>
@@ -425,7 +427,7 @@
         </div>
       </div>
       <div class="ctrl" id="logoSizeOneCtrl" hidden>
-        <span class="ctrl-label">Logo</span>
+        <span class="ctrl-label" title="點兩下回到預設值">Logo</span>
         <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="-0.5" title="縮小 0.5%（按住可連續）" aria-label="縮小 Logo">−</button>
         <input type="range" id="logoSizeOneRange" min="1" max="100" step="0.5" value="18" title="只調整這張照片的 Logo 大小">
         <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="0.5" title="放大 0.5%（按住可連續）" aria-label="放大 Logo">+</button>
@@ -439,7 +441,7 @@
       <button class="btn primary" id="saveCropBtn" title="儲存這張照片的調整（Enter）">儲存</button>
     </div>
     <div style="font-size:11px;color:var(--muted);padding:0 4px;">
-      提示：照片會自動填滿裁切框。拖曳移動 · 滾輪縮放。
+      提示：照片會自動填滿裁切框。拖曳移動 · 滾輪縮放 · 標題文字點兩下回預設值。
       <span id="logoHint" hidden>　Logo：直接拖曳可移動，點一下選取後可用方向鍵微調（Shift 加快），大小、反相、歸位都只影響這張照片。</span>
     </div>
   </div>
@@ -1358,6 +1360,29 @@ document.querySelectorAll('.step-btn').forEach(btn => {
   ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(ev => btn.addEventListener(ev, stop));
   // 用鍵盤（Tab 後按空白鍵）操作時也有效；滑鼠點擊已在 pointerdown 處理過
   btn.addEventListener('click', e => { if (e.detail === 0) nudge(); });
+});
+
+/* 在設定的標題文字上點兩下：回到預設值 */
+document.querySelectorAll('.ctrl-label').forEach(label => {
+  const range = label.parentElement.querySelector('input[type=range]');
+  if (!range) return;
+  label.addEventListener('dblclick', () => {
+    if (range === logoSizeOneRange) {
+      // 這張照片的 Logo 大小：回到跟著共用設定
+      if (!cropEditing) return;
+      cropEditing.crop.logoSize = null;
+      renderCropCanvas();
+      return;
+    }
+    if (range === angleRange) {
+      // 旋轉的預設值依照片而定（匯入時自動轉過的是 90°）
+      if (!cropEditing) return;
+      range.value = defaultCrop(cropEditing).angle;
+    } else {
+      range.value = range.dataset.default;
+    }
+    range.dispatchEvent(new Event('input'));
+  });
 });
 
 function rotateBy(delta) {
