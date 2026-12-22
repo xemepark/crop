@@ -90,6 +90,7 @@
   .logo-bar .ctrl { padding: 6px 8px; gap: 6px; }
   .logo-bar .ctrl-label { min-width: 0; }
   .logo-bar .ctrl input[type=range] { width: 62px; }
+  .logo-bar .step-btn { width: 22px; height: 22px; font-size: 14px; }
   .logo-bar .ctrl input[type=number] {
     width: 58px; padding: 4px 6px; border-radius: 4px;
     border: 1px solid var(--border); background: var(--bg); color: var(--text);
@@ -338,22 +339,30 @@
   <button class="btn sm danger-ghost" id="logoRemoveBtn" hidden>移除 Logo</button>
   <div class="ctrl" title="Logo 寬度佔照片短邊的比例">
     <span class="ctrl-label">大小</span>
+    <button class="btn sm step-btn" data-range="logoSizeRange" data-step="-0.5" title="減少 0.5%（按住可連續）" aria-label="減少大小">−</button>
     <input type="range" id="logoSizeRange" min="1" max="100" step="0.5">
+    <button class="btn sm step-btn" data-range="logoSizeRange" data-step="0.5" title="增加 0.5%（按住可連續）" aria-label="增加大小">+</button>
     <input type="number" id="logoSizeNum" min="1" max="100" step="0.5"><span class="unit">%</span>
   </div>
   <div class="ctrl" title="100% 為完全不透明">
     <span class="ctrl-label">透明度</span>
+    <button class="btn sm step-btn" data-range="logoOpacityRange" data-step="-1" title="減少 1%（按住可連續）" aria-label="減少透明度">−</button>
     <input type="range" id="logoOpacityRange" min="0" max="100" step="1">
+    <button class="btn sm step-btn" data-range="logoOpacityRange" data-step="1" title="增加 1%（按住可連續）" aria-label="增加透明度">+</button>
     <input type="number" id="logoOpacityNum" min="0" max="100" step="1"><span class="unit">%</span>
   </div>
   <div class="ctrl" title="Logo 離照片右邊的距離，以照片短邊的百分比計">
     <span class="ctrl-label">右邊距</span>
+    <button class="btn sm step-btn" data-range="logoMarginXRange" data-step="-0.5" title="減少 0.5%（按住可連續）" aria-label="減少右邊距">−</button>
     <input type="range" id="logoMarginXRange" min="0" max="50" step="0.5">
+    <button class="btn sm step-btn" data-range="logoMarginXRange" data-step="0.5" title="增加 0.5%（按住可連續）" aria-label="增加右邊距">+</button>
     <input type="number" id="logoMarginXNum" min="0" max="50" step="0.5"><span class="unit">%</span>
   </div>
   <div class="ctrl" title="Logo 離照片底邊的距離，以照片短邊的百分比計（與右邊距同單位，數字相同即等距）">
     <span class="ctrl-label">下邊距</span>
+    <button class="btn sm step-btn" data-range="logoMarginYRange" data-step="-0.5" title="減少 0.5%（按住可連續）" aria-label="減少下邊距">−</button>
     <input type="range" id="logoMarginYRange" min="0" max="50" step="0.5">
+    <button class="btn sm step-btn" data-range="logoMarginYRange" data-step="0.5" title="增加 0.5%（按住可連續）" aria-label="增加下邊距">+</button>
     <input type="number" id="logoMarginYNum" min="0" max="50" step="0.5"><span class="unit">%</span>
   </div>
   <button class="btn toggle" id="logoInvertBtn" aria-pressed="false" title="把 Logo 的顏色反過來（白變黑、黑變白），套用到所有照片" hidden>反相</button>
