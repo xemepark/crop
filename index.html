@@ -270,6 +270,17 @@
     font-size: 12px; font-variant-numeric: tabular-nums;
   }
   .rotate-quick { display: flex; gap: 4px; }
+  /* 裁切視窗的控制列：縮小後排成一列，空間不夠時拉桿先縮短 */
+  .crop-controls { gap: 6px; }
+  .crop-controls .ctrl { padding: 5px 8px; gap: 5px; flex: 1 1 auto; min-width: 0; }
+  .crop-controls .ctrl-label { min-width: 0; white-space: nowrap; letter-spacing: 0; }
+  .crop-controls .ctrl input[type=range] { flex: 1 1 44px; width: 44px; min-width: 36px; }
+  .crop-controls .ctrl .val { min-width: 36px; }
+  .crop-controls #angleValue { min-width: 46px; }
+  .crop-controls .step-btn { width: 22px; height: 22px; font-size: 14px; }
+  .crop-controls .rotate-quick { gap: 3px; }
+  .crop-controls .rotate-quick .btn { padding: 4px 6px; }
+  .crop-controls > .btn { padding: 6px 10px; font-size: 12px; flex: none; }
   .step-btn {
     width: 26px; height: 26px; padding: 0; justify-content: center;
     font-size: 16px; line-height: 1; flex: none;
@@ -414,21 +425,22 @@
         </div>
       </div>
       <div class="ctrl" id="logoSizeOneCtrl" hidden>
-        <span class="ctrl-label">Logo 大小</span>
+        <span class="ctrl-label">Logo</span>
         <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="-0.5" title="縮小 0.5%（按住可連續）" aria-label="縮小 Logo">−</button>
         <input type="range" id="logoSizeOneRange" min="1" max="100" step="0.5" value="18" title="只調整這張照片的 Logo 大小">
         <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="0.5" title="放大 0.5%（按住可連續）" aria-label="放大 Logo">+</button>
         <span class="val" id="logoSizeOneValue">18%</span>
+        <div class="rotate-quick">
+          <button class="btn sm toggle" id="logoInvertOneBtn" aria-pressed="false" title="只把這張照片的 Logo 顏色反過來（白變黑、黑變白）" hidden>反相</button>
+          <button class="btn sm" id="resetLogoPosBtn" title="把這張照片的 Logo 放回共用設定的位置與大小" hidden>歸位</button>
+        </div>
       </div>
-      <div class="spacer"></div>
-      <button class="btn toggle" id="logoInvertOneBtn" aria-pressed="false" title="只把這張照片的 Logo 顏色反過來（白變黑、黑變白）" hidden>此張 Logo 反相</button>
-      <button class="btn" id="resetLogoPosBtn" title="把這張照片的 Logo 放回共用設定的位置與大小" hidden>Logo 歸位</button>
-      <button class="btn" id="resetCropBtn">重置</button>
-      <button class="btn primary" id="saveCropBtn">儲存裁切</button>
+      <button class="btn" id="resetCropBtn" title="把這張照片的裁切、旋轉與 Logo 調整全部還原">重置</button>
+      <button class="btn primary" id="saveCropBtn" title="儲存這張照片的調整（Enter）">儲存</button>
     </div>
     <div style="font-size:11px;color:var(--muted);padding:0 4px;">
-      提示：照片會自動填滿裁切框（無論縮放或旋轉）。拖曳移動 · 滾輪縮放 · 角度任意調整。
-      <span id="logoHint" hidden>　Logo：直接拖曳可移動，點一下選取後可用方向鍵微調（按住 Shift 移動較快）；「Logo 大小」可單獨調整。都只影響這張照片。</span>
+      提示：照片會自動填滿裁切框。拖曳移動 · 滾輪縮放。
+      <span id="logoHint" hidden>　Logo：直接拖曳可移動，點一下選取後可用方向鍵微調（Shift 加快），大小、反相、歸位都只影響這張照片。</span>
     </div>
   </div>
 </div>
