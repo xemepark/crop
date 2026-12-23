@@ -274,11 +274,16 @@
   .rotate-quick { display: flex; gap: 4px; }
   /* 裁切視窗的控制列：縮小後排成一列，空間不夠時拉桿先縮短 */
   .crop-controls { gap: 6px; }
-  .crop-controls .ctrl { padding: 5px 8px; gap: 5px; flex: 1 1 auto; min-width: 0; }
+  .crop-controls .ctrl { padding: 5px 6px; gap: 4px; flex: 1 1 auto; min-width: 0; }
   .crop-controls .ctrl-label { min-width: 0; white-space: nowrap; letter-spacing: 0; }
-  .crop-controls .ctrl input[type=range] { flex: 1 1 44px; width: 44px; min-width: 36px; }
+  .crop-controls .ctrl input[type=range] { flex: 1 1 40px; width: 40px; min-width: 36px; }
   .crop-controls .ctrl .val { min-width: 36px; }
-  .crop-controls #angleValue { min-width: 46px; }
+  .crop-controls #angleValue { min-width: 44px; }
+  .crop-controls #logoOpacityOneValue { min-width: 32px; }
+  /* 視窗太窄排不下一列時：Logo 那組連同重置、儲存整齊地換到第二列 */
+  @media (max-width: 1099px) {
+    .crop-controls #logoSizeOneCtrl { flex-basis: 70%; }
+  }
   .crop-controls .step-btn { width: 22px; height: 22px; font-size: 14px; }
   .crop-controls .rotate-quick { gap: 3px; }
   .crop-controls .rotate-quick .btn { padding: 4px 6px; }
@@ -427,14 +432,19 @@
         </div>
       </div>
       <div class="ctrl" id="logoSizeOneCtrl" hidden>
-        <span class="ctrl-label" title="點兩下回到預設值">Logo</span>
+        <span class="ctrl-label" title="Logo 大小，點兩下回到預設值">Logo</span>
         <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="-0.5" title="縮小 0.5%（按住可連續）" aria-label="縮小 Logo">−</button>
         <input type="range" id="logoSizeOneRange" min="1" max="100" step="0.5" value="18" title="只調整這張照片的 Logo 大小">
         <button class="btn sm step-btn" data-range="logoSizeOneRange" data-step="0.5" title="放大 0.5%（按住可連續）" aria-label="放大 Logo">+</button>
         <span class="val" id="logoSizeOneValue">18%</span>
+        <span class="ctrl-label" title="Logo 不透明度，點兩下回到預設值">透明度</span>
+        <button class="btn sm step-btn" data-range="logoOpacityOneRange" data-step="-5" title="減少 5%（按住可連續）" aria-label="降低 Logo 不透明度">−</button>
+        <input type="range" id="logoOpacityOneRange" min="0" max="100" step="1" value="100" title="只調整這張照片的 Logo 不透明度（100% 為完全不透明）">
+        <button class="btn sm step-btn" data-range="logoOpacityOneRange" data-step="5" title="增加 5%（按住可連續）" aria-label="提高 Logo 不透明度">+</button>
+        <span class="val" id="logoOpacityOneValue">100%</span>
         <div class="rotate-quick">
           <button class="btn sm toggle" id="logoInvertOneBtn" aria-pressed="false" title="只把這張照片的 Logo 顏色反過來（白變黑、黑變白）" hidden>反相</button>
-          <button class="btn sm" id="resetLogoPosBtn" title="把這張照片的 Logo 放回共用設定的位置與大小" hidden>歸位</button>
+          <button class="btn sm" id="resetLogoPosBtn" title="把這張照片的 Logo 放回共用設定的位置、大小與透明度" hidden>歸位</button>
         </div>
       </div>
       <button class="btn" id="resetCropBtn" title="把這張照片的裁切、旋轉與 Logo 調整全部還原">重置</button>
@@ -442,7 +452,7 @@
     </div>
     <div style="font-size:11px;color:var(--muted);padding:0 4px;">
       提示：照片會自動填滿裁切框。拖曳移動 · 滾輪縮放 · 標題文字點兩下回預設值。
-      <span id="logoHint" hidden>　Logo：直接拖曳可移動，點一下選取後可用方向鍵微調（Shift 加快），大小、反相、歸位都只影響這張照片。</span>
+      <span id="logoHint" hidden>　Logo：直接拖曳可移動，點一下選取後可用方向鍵微調（Shift 加快），大小、透明度、反相、歸位都只影響這張照片。</span>
     </div>
   </div>
 </div>
@@ -510,8 +520,8 @@ function defaultCrop(photo) {
   // logoDX / logoDY：這張照片的 Logo 相對於共用位置的微調量
   // （以裁切框短邊為 1 單位，方向是照片轉正來看的右與下）
   // logoInvert：這張照片的 Logo 是否與共用設定相反（共用沒反相時＝這張反相）
-  // logoSize：這張照片自己的 Logo 大小（%），null 表示跟著共用設定
-  return { zoom: 1, offsetX: 0, offsetY: 0, angle, logoDX: 0, logoDY: 0, logoInvert: false, logoSize: null };
+  // logoSize / logoOpacity：這張照片自己的 Logo 大小、不透明度（%），null 表示跟著共用設定
+  return { zoom: 1, offsetX: 0, offsetY: 0, angle, logoDX: 0, logoDY: 0, logoInvert: false, logoSize: null, logoOpacity: null };
 }
 
 function loadImage(file) {
@@ -778,7 +788,7 @@ function drawLogo(ctx, frameX, frameY, frameW, frameH, photo, outline) {
   ctx.clip();
   ctx.translate(cx, cy);
   ctx.rotate(pl.quarter * Math.PI / 2);
-  ctx.globalAlpha = clamp(state.logo.opacity / 100, 0, 1);
+  ctx.globalAlpha = clamp((photo.crop.logoOpacity != null ? photo.crop.logoOpacity : state.logo.opacity) / 100, 0, 1);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   const useInverted = state.logo.invert !== !!photo.crop.logoInvert;
@@ -1223,6 +1233,8 @@ const logoInvertOneBtn = document.getElementById('logoInvertOneBtn');
 const logoSizeOneCtrl = document.getElementById('logoSizeOneCtrl');
 const logoSizeOneRange = document.getElementById('logoSizeOneRange');
 const logoSizeOneValue = document.getElementById('logoSizeOneValue');
+const logoOpacityOneRange = document.getElementById('logoOpacityOneRange');
+const logoOpacityOneValue = document.getElementById('logoOpacityOneValue');
 let logoSelected = false;  // 在裁切視窗中點選了 Logo（可用方向鍵微調）
 let logoHover = false;
 let logoDrag = null;
@@ -1230,12 +1242,15 @@ let logoDrag = null;
 function updateLogoModalUI() {
   const has = !!state.logo.img;
   logoHint.hidden = !has;
-  const moved = !!(cropEditing && (cropEditing.crop.logoDX || cropEditing.crop.logoDY || cropEditing.crop.logoSize != null));
+  const moved = !!(cropEditing && (cropEditing.crop.logoDX || cropEditing.crop.logoDY || cropEditing.crop.logoSize != null || cropEditing.crop.logoOpacity != null));
   logoSizeOneCtrl.hidden = !has;
   if (cropEditing) {
     const size = cropEditing.crop.logoSize != null ? cropEditing.crop.logoSize : state.logo.size;
     logoSizeOneRange.value = size;
     logoSizeOneValue.textContent = (Math.round(size * 10) / 10) + '%';
+    const opacity = cropEditing.crop.logoOpacity != null ? cropEditing.crop.logoOpacity : state.logo.opacity;
+    logoOpacityOneRange.value = opacity;
+    logoOpacityOneValue.textContent = Math.round(opacity) + '%';
   }
   resetLogoPosBtn.hidden = !has;
   resetLogoPosBtn.disabled = !moved;
@@ -1364,13 +1379,21 @@ document.querySelectorAll('.step-btn').forEach(btn => {
 
 /* 在設定的標題文字上點兩下：回到預設值 */
 document.querySelectorAll('.ctrl-label').forEach(label => {
-  const range = label.parentElement.querySelector('input[type=range]');
+  // 標題後面第一個拉桿就是它管的設定（同一組裡可能有兩個拉桿）
+  let range = label.nextElementSibling;
+  while (range && !range.matches('input[type=range]')) range = range.nextElementSibling;
   if (!range) return;
   label.addEventListener('dblclick', () => {
     if (range === logoSizeOneRange) {
       // 這張照片的 Logo 大小：回到跟著共用設定
       if (!cropEditing) return;
       cropEditing.crop.logoSize = null;
+      renderCropCanvas();
+      return;
+    }
+    if (range === logoOpacityOneRange) {
+      if (!cropEditing) return;
+      cropEditing.crop.logoOpacity = null;
       renderCropCanvas();
       return;
     }
@@ -1470,11 +1493,18 @@ logoSizeOneRange.addEventListener('input', () => {
   renderCropCanvas();
 });
 
+logoOpacityOneRange.addEventListener('input', () => {
+  if (!cropEditing) return;
+  cropEditing.crop.logoOpacity = parseFloat(logoOpacityOneRange.value);
+  renderCropCanvas();
+});
+
 resetLogoPosBtn.addEventListener('click', () => {
   if (!cropEditing) return;
   cropEditing.crop.logoDX = 0;
   cropEditing.crop.logoDY = 0;
   cropEditing.crop.logoSize = null;
+  cropEditing.crop.logoOpacity = null;
   renderCropCanvas();
 });
 
